@@ -1,131 +1,131 @@
 # Apple Photos Agent Skill
 
-[简体中文](README.zh-CN.md)
+**简体中文** | [English](README_EN.md)
 
-A safety-gated skill for reviewing large Apple Photos libraries with fewer repetitive decisions.
+这是一个带安全门禁的 Apple Photos skill，帮助用户整理大型照片库，同时减少重复、细碎的决策。
 
-It analyzes one calendar year at a time, groups photos into review batches, reuses existing albums, creates a verified catch-all album, treats Favorites as neutral selection markers, exports unmodified originals, and executes only explicitly approved deletion plans.
+它按年度分析照片库，将照片划分为复核批次，复用已有相册，创建经过覆盖校验的年度兜底相册，把“收藏”作为中性选择标记，导出未修改原件，并且只执行用户明确确认的删除方案。
 
-## Who it is for
+## 适合哪些用户
 
-- People with large, long-running Apple Photos libraries.
-- People who prefer explicit rules and predictable workflows, including neurodivergent users and anyone affected by decision fatigue.
-- People who use Codex, Claude Code, WorkBuddy, or another Agent Skills-compatible local agent.
+- Apple Photos 中积累了多年、大量照片与视频的人。
+- 喜欢明确规则和可预测流程的人，包括神经多样性用户，以及容易产生决策疲劳的人。
+- 使用 Codex、Claude Code、WorkBuddy 或其他兼容 Agent Skills 的本地 Agent 的人。
 
-## Workflow
+## 主流程
 
-1. **Analyze:** find clusters from capture time, frequency, location, and device continuity without changing Photos.
-2. **Contain:** reuse complete existing albums, create non-overlapping review albums, and verify a yearly catch-all album.
-3. **Mark:** use Favorites as a temporary marker for any subset; Favorites never automatically mean keep or delete.
-4. **Act:** execute only the approved keep, export, delete, merge, or close-batch decisions.
-5. **Verify:** recheck current membership and exact counts before and after every mutation.
+1. **分析**：根据拍摄时间、频次、位置和设备连续性识别批次，不修改 Photos。
+2. **隔离**：复用完整覆盖批次的已有相册；建立互不重叠的复核相册；校验年度兜底相册。
+3. **标记**：把收藏作为任意子集的临时标记。收藏不自动等于保留或删除。
+4. **执行**：只执行已经确认的保留、导出、删除、合并或结束批次方案。
+5. **复核**：每次修改前后重新读取当前内容和精确数量。
 
-“Photos” includes still images, videos, and Live Photos. Exports use unmodified original resources and preserve embedded metadata. Live Photos default to the original still and paired motion resource; still-only export requires an explicit choice.
+指令中的“照片”默认包括静态照片、视频和 Live Photo。导出使用未修改原始资源，保留内嵌元数据。Live Photo 默认导出静态原片与配对动态资源；只有用户明确选择时才只导出静态图片。
 
-The skill uses Apple's public PhotoKit API. It never reads or edits the private Photos database.
+本 skill 仅使用 Apple 公开 PhotoKit API，不读取或修改 Photos 私有数据库。
 
-## Requirements
+## 环境要求
 
-- macOS with Apple Photos.
-- Xcode Command Line Tools (`xcrun` and the Swift compiler).
-- Python 3.
-- A local AI agent that can load Agent Skills and run terminal commands.
-- Full Photos Library access when macOS requests it.
+- 安装 Apple Photos 的 macOS。
+- Xcode Command Line Tools，能够使用 `xcrun` 和 Swift 编译器。
+- Python 3。
+- 能加载 Agent Skills 并执行终端命令的本地 AI Agent。
+- macOS 请求权限时，允许访问完整照片图库。
 
-All processing runs locally. The skill does not upload photos or metadata.
+所有处理均在本机运行。本 skill 不会自行上传照片或元数据。
 
-## Agent compatibility
+## Agent 兼容性
 
-The complete `apple-photos/` folder follows the open Agent Skills layout. `SKILL.md` is the canonical contract; `scripts/` and `references/` contain its executable and supporting resources. `agents/openai.yaml` is an optional Codex adapter, not a dependency.
+完整的 `apple-photos/` 文件夹遵循开放的 Agent Skills 目录结构。`SKILL.md` 是权威工作契约；`scripts/` 和 `references/` 存放执行程序与参考资料。`agents/openai.yaml` 只是 Codex 的可选适配文件，其他 Agent 不依赖它。
 
-| Agent | Installation |
+| Agent | 安装方式 |
 |---|---|
-| Codex | Copy `apple-photos/` to `~/.codex/skills/apple-photos/`, then restart Codex. |
-| Claude Code | Copy it to `~/.claude/skills/apple-photos/`, or `.claude/skills/apple-photos/` inside a project. Invoke `/apple-photos`. |
-| WorkBuddy | Download the release ZIP and use **Add Skill → Upload Skill**. |
-| Other agents | Install the complete folder in the product's Agent Skills directory, or ask the agent to read `apple-photos/SKILL.md` before acting. |
+| Codex | 将 `apple-photos/` 复制到 `~/.codex/skills/apple-photos/`，然后重启 Codex。 |
+| Claude Code | 安装到 `~/.claude/skills/apple-photos/`，或项目内的 `.claude/skills/apple-photos/`。使用 `/apple-photos` 调用。 |
+| WorkBuddy | 下载 Release ZIP，通过 **添加 Skill → 上传 Skill** 导入。 |
+| 其他 Agent | 将完整文件夹安装到产品的 Agent Skills 目录，或先要求 Agent 读取 `apple-photos/SKILL.md`。 |
 
-The agent must run on the Mac that owns the Photos library, or use a trusted macOS runner with Photos permission. See [Agent compatibility](docs/AGENT-COMPATIBILITY.md) for details.
+Agent 必须运行在持有照片图库的 Mac 上，或连接到已取得 Photos 权限的可信 macOS 执行环境。详细说明见 [Agent 兼容性](docs/AGENT-COMPATIBILITY.zh-CN.md)。
 
-## Start with natural language
+## 用自然语言开始
 
-Use the installed skill name or the invocation syntax supported by your agent:
+使用当前 Agent 支持的 skill 名称或调用方式：
 
 ```text
-Use the apple-photos skill to analyze all my 2026 photos and videos. Only analyze; do not create or delete anything.
+使用 apple-photos skill 分析我 2026 年的所有照片和视频。本轮只分析，不创建或删除任何内容。
 ```
 
 ```text
-Create the approved 2026 review albums and one catch-all album for every 2026 asset not covered by a batch or an existing album.
+按照已确认方案创建 2026 年复核相册，并创建一个兜底相册，承载所有未进入批次且未被已有相册覆盖的 2026 年内容。
 ```
 
 ```text
-Delete the unmarked assets in album “2026-05-16_Family gathering,” keep the album, and verify that marked assets are untouched.
+删除相册【2026-05-16_家庭聚会】中未收藏的内容，保留相册，并确认收藏内容没有受到影响。
 ```
 
 ```text
-Export unmodified originals from album “2026-09-12_Graduation ceremony” to my archive. Export complete Live Photo pairs and do not delete anything.
+将相册【2026-09-12_毕业典礼】的未修改原件导出到我的归档位置。Live Photo 导出完整原始资源，不删除任何内容。
 ```
 
-## Review-album naming
+## 分析结果中的相册命名规则
 
-Names produced during analysis are editable proposals, not fixed identifiers. The default pattern is:
+分析阶段给出的名称是可编辑建议，不是系统强制标识。默认格式为：
 
 ```text
-YYYY-MM-DD_<label>
+YYYY-MM-DD_<标签>
 ```
 
-- The date is the earliest Photos capture date in the cluster, interpreted in the Mac's local time zone.
-- A user-confirmed or high-confidence event becomes the label, for example `2026-05-16_Family gathering`.
-- An uncertain concentrated event defaults to `Review topic`.
-- An uncertain multi-day or multi-burst cluster defaults to `Review sequence`.
-- The yearly catch-all defaults to `YYYY_Unbatched` in English or `YYYY_未进入批次` in Chinese.
-- If an existing album already covers the batch, the skill reuses its current name instead of creating another album.
+- 日期取批次中最早的 Photos 拍摄日期，并按 Mac 当前本地时区解释。
+- 用户确认或证据充分的事件使用具体主题，例如 `2026-05-16_家庭聚会`。
+- 主题不明的单次集中拍摄默认使用 `待识别主题`。
+- 主题不明的跨日或多高峰批次默认使用 `待识别连续段`。
+- 年度兜底相册默认使用 `YYYY_未进入批次`。
+- 已有相册完整覆盖批次时，复用现有名称，不重复创建相册。
 
-The analysis shows the proposed name, capture range, asset count, evidence, confidence, existing-album coverage, and whether the title is editable:
+分析结果会展示建议名称、拍摄范围、内容数量、判断依据、置信度、已有相册覆盖情况，以及名称是否可以修改：
 
-| Proposed album | Capture range | Assets | Evidence | Confidence | Editable |
+| 建议相册名 | 拍摄范围 | 数量 | 判断依据 | 置信度 | 可修改 |
 |---|---|---:|---|---|---|
-| `2026-05-16_Family gathering` | May 16, 10:12–18:46 | 63 | One-day burst; event confirmed by user | High | Yes |
-| `2026-09-02_Review sequence` | Sep 2–4 | 118 | Three continuous days; subject unknown | Unknown | Yes |
-| `2026_Unbatched` | Remaining annual assets | 27 | Annual coverage verification | Functional | Yes |
+| `2026-05-16_家庭聚会` | 05-16 10:12—18:46 | 63 | 单日高频拍摄，用户确认事件 | 高 | 是 |
+| `2026-09-02_待识别连续段` | 09-02—09-04 | 118 | 连续三日，主题不明 | 未知 | 是 |
+| `2026_未进入批次` | 全年剩余内容 | 27 | 年度覆盖校验后的剩余集合 | 固定功能 | 是 |
 
-Before creation, the user may rename one album or change the naming template, language, separator, date prefix, or catch-all title. The final manifest uses the approved title literally; asset selection does not depend on title wording.
+创建前，用户可以修改单个名称，也可以统一修改命名模板、语言、分隔符、日期前缀或兜底相册名称。最终 manifest 会原样使用用户确认的名称；内容选择不依赖名称文字。
 
-If an album is renamed later in Photos, the agent must re-inspect current titles and update pending queues or manifests before another operation. See [Album naming rules](apple-photos/references/album-naming.md).
+如果用户之后在 Photos 中手动改名，Agent 必须在下一次操作前重新读取当前名称，并更新尚未执行的队列或 manifest。完整规则见 [相册命名规范](apple-photos/references/album-naming.md)。
 
-## Safe defaults
+## 公共版安全默认值
 
-| Setting | Public default |
+| 设置 | 默认值 |
 |---|---|
-| Photos assets after export | Keep |
-| Local or external-drive sources | Keep |
-| RAW files | Include and preserve |
-| Live Photos | Export original still and paired motion resource |
-| Archive path | Unset; the user must provide it |
+| 导出后的 Photos 原资产 | 保留 |
+| 电脑或外置盘来源 | 保留 |
+| RAW 文件 | 归档并保留 |
+| Live Photo | 导出静态原片与配对动态资源 |
+| 归档路径 | 不预设，由用户提供 |
 
-A saved profile never grants blanket permission for an unrelated destructive action.
+配置文件不能代替本次破坏性操作的明确授权。
 
-## Safety rules
+## 安全规则
 
-- Deleting a Photos asset deletes it globally, not only from one album.
-- Deleted assets move to **Recently Deleted**. Recovering them does not restore deleted album structure.
-- Album titles must resolve uniquely.
-- A changed asset count, authorization denial, iCloud download failure, duplicate title, or verification failure stops the operation.
-- Export and delete may share one plan, but deletion begins only after selected originals are exported and verified.
+- 删除 Photos 资产会从图库全局删除，不只是移出当前相册。
+- 删除内容会进入“最近删除”。恢复资产不会自动恢复已经删除的相册结构。
+- 相册名称必须唯一匹配。
+- 数量变化、权限被拒绝、iCloud 原件下载失败、相册重名或复核失败时，操作立即停止。
+- 导出和删除可以放入同一个方案，但只有选中原件全部导出并验证后才会开始删除。
 
-Read the [Safety model](docs/SAFETY.md) before the first destructive workflow.
+第一次执行删除前，请阅读[安全模型](docs/SAFETY.zh-CN.md)。
 
-## Scope
+## 能力边界
 
-- The skill works with the System Photo Library exposed through PhotoKit.
-- iCloud-only originals must be downloadable before export can finish.
-- Finder creation time is not capture time. The skill preserves embedded metadata and separately reports the date shown by Photos.
-- Archive comparison uses SHA-256 and includes every format unless the user explicitly excludes one.
-- The skill does not infer people, events, or trip names from images. It proposes batches from metadata and asks the user to confirm uncertain labels.
+- 本 skill 处理 PhotoKit 能访问的系统照片图库。
+- 仅存在于 iCloud 的原件必须能够下载，导出才能完成。
+- Finder 创建时间不是拍摄时间。本 skill 保留文件内嵌元数据，并单独报告 Photos 显示的拍摄日期。
+- 归档比对使用 SHA-256，默认包含所有格式；只有用户明确要求时才忽略某种格式。
+- 本 skill 不根据画面擅自推断人物、事件或旅行名称，只根据元数据提出批次，并请用户确认不确定的名称。
 
-Install or redistribute the complete `apple-photos/` folder without changing its internal structure. See [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [SECURITY.md](SECURITY.md) for release and contribution details.
+安装或转发时，请保持 `apple-photos/` 文件夹内部结构不变。版本和贡献说明见 [CHANGELOG.md](CHANGELOG.md)、[CONTRIBUTING.md](CONTRIBUTING.md) 和 [SECURITY.md](SECURITY.md)。
 
-## License
+## 许可证
 
 [MIT](LICENSE)
